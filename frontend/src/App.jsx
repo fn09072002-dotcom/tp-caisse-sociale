@@ -7,6 +7,8 @@ const PROFILS = [
   { id: 'awa', nom: 'Awa Diallo', role: 'MEMBRE' },
 ];
 
+const ROLES = { TRESORIERE: 'Trésorière', PRESIDENTE: 'Présidente', MEMBRE: 'Membre' };
+
 export default function App() {
   const [id, setId] = useState('mariama');
   const profil = PROFILS.find((p) => p.id === id);
@@ -14,18 +16,23 @@ export default function App() {
   return (
     <>
       <header>
-        <div>
-          <h1>Caisse Sociale</h1>
-          <p>Groupement « Femmes Espoir »</p>
-        </div>
-        <label>
-          Connectée en tant que
-          <select value={id} onChange={(e) => setId(e.target.value)}>
+        <div className="barre">
+          <div className="marque">
+            <span className="logo">FE</span>
+            <div>
+              <h1>Caisse Sociale</h1>
+              <p>Groupement « Femmes Espoir »</p>
+            </div>
+          </div>
+          <nav aria-label="Profil de démonstration">
             {PROFILS.map((p) => (
-              <option key={p.id} value={p.id}>{p.nom} — {p.role}</option>
+              <button key={p.id} className="profil" aria-pressed={p.id === id} onClick={() => setId(p.id)}>
+                <strong>{p.nom}</strong>
+                <small>{ROLES[p.role]}</small>
+              </button>
             ))}
-          </select>
-        </label>
+          </nav>
+        </div>
       </header>
       {/* key : à chaque changement de rôle, l'écran repart de zéro,
           aucune donnée du profil précédent ne reste affichée. */}

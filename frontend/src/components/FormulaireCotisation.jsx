@@ -41,7 +41,7 @@ export default function FormulaireCotisation({ profil, onEnregistre }) {
   // noValidate : on laisse le serveur répondre pour montrer les erreurs 400 à la démo.
   return (
     <section className="carte">
-      <h2>Enregistrer une cotisation</h2>
+      <h3>Enregistrer une cotisation</h3>
       <form onSubmit={envoyer} noValidate>
         <label>Membre
           <select {...champ('membre')}>
@@ -50,7 +50,7 @@ export default function FormulaireCotisation({ profil, onEnregistre }) {
           </select>
         </label>
         <label>Montant (FCFA)
-          <input type="number" {...champ('montant')} />
+          <input type="number" inputMode="numeric" placeholder="5000" {...champ('montant')} />
         </label>
         <label>Référence de reçu
           <input placeholder="REC-2026-004" {...champ('referenceRecu')} />

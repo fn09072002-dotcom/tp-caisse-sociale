@@ -4,10 +4,17 @@ import FormulaireCotisation from './FormulaireCotisation.jsx';
 import Historique from './Historique.jsx';
 import JournalAudit from './JournalAudit.jsx';
 
+const SOUS_TITRES = {
+  TRESORIERE: 'Enregistrez les cotisations et suivez la caisse.',
+  PRESIDENTE: 'Supervisez la caisse et consultez le journal d’audit.',
+  MEMBRE: 'Voici votre épargne personnelle.',
+};
+
 export default function TableauDeBord({ profil }) {
   const estMembre = profil.role === 'MEMBRE';
   const [donnees, setDonnees] = useState(null);
   const [erreur, setErreur] = useState('');
+  const [onglet, setOnglet] = useState('historique');
 
   const charger = useCallback(async () => {
     try {
@@ -33,24 +40,43 @@ export default function TableauDeBord({ profil }) {
   return (
     <main>
       {erreur && <p className="message erreur">{erreur}</p>}
+      <div className="intro">
+        <h2>Bonjour, {profil.nom.split(' ')[0]}</h2>
+        <p>{SOUS_TITRES[profil.role]}</p>
+      </div>
       <div className="kpis">
-        {estMembre && <Kpi titre="Mon solde" valeur={fcfa(resume.soldePersonnel)} />}
-        <Kpi titre="Solde global de la caisse" valeur={fcfa(resume.soldeGlobal)} />
+        {estMembre && <Kpi principal titre="Mon solde" valeur={fcfa(resume.soldePersonnel)} />}
+        <Kpi principal={!estMembre} titre="Solde global de la caisse" valeur={fcfa(resume.soldeGlobal)} />
         <Kpi titre={estMembre ? 'Mes cotisations' : 'Cotisations'} valeur={resume.nombreCotisations} />
         <Kpi titre="Membres actives" valeur={resume.membresActives} />
       </div>
       {profil.role === 'TRESORIERE' && (
         <FormulaireCotisation profil={profil} onEnregistre={charger} />
       )}
-      <Historique titre={estMembre ? 'Mes épargnes' : 'Historique des épargnes'} lignes={cotisations} />
-      {audit && <JournalAudit lignes={audit} />}
+      <section className="carte">
+        {audit ? (
+          <div className="onglets">
+            <button aria-pressed={onglet === 'historique'} onClick={() => setOnglet('historique')}>
+              Historique des épargnes
+            </button>
+            <button aria-pressed={onglet === 'audit'} onClick={() => setOnglet('audit')}>
+              Journal d’audit
+            </button>
+          </div>
+        ) : (
+          <h3>Mes épargnes</h3>
+        )}
+        {audit && onglet === 'audit'
+          ? <JournalAudit lignes={audit} />
+          : <Historique lignes={cotisations} />}
+      </section>
     </main>
   );
 }
 
-function Kpi({ titre, valeur }) {
+function Kpi({ titre, valeur, principal }) {
   return (
-    <div className="carte">
+    <div className={principal ? 'carte kpi principal' : 'carte kpi'}>
       <span>{titre}</span>
       <strong>{valeur}</strong>
     </div>
