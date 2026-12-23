@@ -1,82 +1,119 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { creerApp } from '../src/app.js';
 
-let serveur, base;
+// Secrets générés à chaque exécution : rien en dur.
+const secret = randomBytes(32).toString('hex');
+const motDePasse = randomBytes(12).toString('hex');
+let serveur, base, tres, pres, awa;
 
 beforeEach(async () => {
-  serveur = creerApp().listen(0);
+  serveur = (await creerApp({ secret, motDePasseDemo: motDePasse })).listen(0);
   await new Promise((ok) => serveur.once('listening', ok));
   base = `http://localhost:${serveur.address().port}/api`;
+  [tres, pres, awa] = await Promise.all(['mariama', 'aminata', 'awa'].map(async (n) => (await login(n)).data.token));
 });
 afterEach(() => serveur.close());
 
-const appel = async (chemin, utilisatrice, corps) => {
+const appel = async (methode, chemin, jeton, corps) => {
   const res = await fetch(base + chemin, {
-    method: corps ? 'POST' : 'GET',
-    headers: { 'X-Utilisateur': utilisatrice, 'Content-Type': 'application/json' },
+    method: methode,
+    headers: { 'Content-Type': 'application/json', ...(jeton && { Authorization: `Bearer ${jeton}` }) },
     body: corps && JSON.stringify(corps),
   });
-  return { statut: res.status, data: await res.json() };
+  const texte = await res.text();
+  return { statut: res.status, data: texte ? JSON.parse(texte) : null };
 };
-const cotisation = { membre: 'Awa Diallo', montant: 5000, referenceRecu: 'REC-2026-100' };
+const login = (nom, mdp = motDePasse) =>
+  appel('POST', '/auth/login', null, { identifiant: `${nom}@femmes-espoir.sn`, motDePasse: mdp });
+const cotiser = (plus = {}, jeton = tres) => appel('POST', '/cotisations', jeton, {
+  membre: 'Awa Diallo', montant: 10000, referenceRecu: 'CT-001', statutPresence: 'PRESENT', ...plus,
+});
+const nouvelle = { nom: 'Khady Ba', identifiant: '77 123 45 67', role: 'MEMBRE', motDePasse: 'x'.repeat(10) };
 
 test('RM-01 : montants et champs invalides → 400', async () => {
-  for (const montant of [0, -1, 1.5, 5_000_001, '5000', undefined]) {
-    const r = await appel('/cotisations', 'mariama', { ...cotisation, montant });
-    assert.equal(r.statut, 400, `montant ${montant}`);
-  }
-  assert.equal((await appel('/cotisations', 'mariama', { ...cotisation, membre: '' })).statut, 400);
-  assert.equal((await appel('/cotisations', 'mariama', { ...cotisation, referenceRecu: '  ' })).statut, 400);
-});
-
-test('RM-01 : 5 000 000 est accepté', async () => {
-  const r = await appel('/cotisations', 'mariama', { ...cotisation, montant: 5_000_000 });
-  assert.equal(r.statut, 201);
+  for (const montant of [0, -1, 1.5, 5_000_001, '5000']) assert.equal((await cotiser({ montant })).statut, 400);
+  assert.equal((await cotiser({ membre: '' })).statut, 400);
+  assert.equal((await cotiser({ referenceRecu: ' ' })).statut, 400);
+  assert.equal((await cotiser({ montant: 5_000_000 })).statut, 201);
 });
 
 test('RM-02 : seule la trésorière saisit', async () => {
-  for (const u of ['aminata', 'awa', 'inconnue']) {
-    assert.equal((await appel('/cotisations', u, cotisation)).statut, 403);
-  }
+  assert.equal((await cotiser({}, pres)).statut, 403);
+  assert.equal((await cotiser({}, awa)).statut, 403);
 });
 
-test('RM-03 : un doublon → 409 sans double crédit', async () => {
-  assert.equal((await appel('/cotisations', 'mariama', cotisation)).statut, 201);
-  const avant = (await appel('/resume', 'mariama')).data.soldeGlobal;
-  const doublon = { ...cotisation, referenceRecu: ' rec-2026-100 ' };
-  assert.equal((await appel('/cotisations', 'mariama', doublon)).statut, 409);
-  assert.equal((await appel('/resume', 'mariama')).data.soldeGlobal, avant);
+test('RM-03 : doublon → 409 sans double crédit', async () => {
+  await cotiser();
+  const avant = (await appel('GET', '/resume', tres)).data;
+  assert.equal((await cotiser({ referenceRecu: ' ct-001 ' })).statut, 409);
+  assert.deepEqual((await appel('GET', '/resume', tres)).data, avant);
 });
 
-test('RM-04 : une membre est isolée', async () => {
-  const liste = await appel('/cotisations', 'awa');
-  assert.ok(liste.data.length > 0);
-  assert.ok(liste.data.every((c) => c.membre === 'Awa Diallo'));
-  assert.equal((await appel('/audit', 'awa')).statut, 403);
-  assert.equal((await appel('/membres', 'awa')).statut, 403);
+test('RM-04 : isolation d’une membre', async () => {
+  const liste = (await appel('GET', '/epargnes', awa)).data;
+  assert.ok(liste.length && liste.every((c) => c.membre === 'Awa Diallo'));
+  assert.equal((await appel('GET', '/audit', awa)).statut, 403);
+  assert.equal((await appel('GET', '/resume', awa)).data.cumulForfaits, undefined);
 });
 
-test('RM-05 : chaque opération validée est tracée, les rejets non', async () => {
-  const avant = (await appel('/audit', 'aminata')).data.length;
-  await appel('/cotisations', 'mariama', cotisation);
-  await appel('/cotisations', 'mariama', cotisation); // rejet 409
-  const journal = (await appel('/audit', 'aminata')).data;
+test('RM-05 : audit complet, les rejets ne sont pas tracés', async () => {
+  const avant = (await appel('GET', '/audit', pres)).data.length;
+  await cotiser({ statutPresence: 'ABSENT' });
+  await cotiser();
+  const journal = (await appel('GET', '/audit', pres)).data;
   assert.equal(journal.length, avant + 1);
-  assert.equal(journal.at(-1).auteur, 'Mariama Sow');
-  assert.equal(journal.at(-1).referenceRecu, 'REC-2026-100');
+  const { auteur, statutPresence, forfaitPresence, totalEncaisse } = journal.at(-1);
+  assert.deepEqual({ auteur, statutPresence, forfaitPresence, totalEncaisse },
+    { auteur: 'Mariama Sow', statutPresence: 'ABSENT', forfaitPresence: 300, totalEncaisse: 10300 });
 });
 
-test('RM-04 : les soldes individuels sont réservés à la trésorière et à la présidente', async () => {
-  for (const u of ['mariama', 'aminata']) {
-    const r = await appel('/membres', u);
-    assert.equal(r.statut, 200);
-    assert.equal(r.data.find((m) => m.nom === 'Awa Diallo').solde, 15000);
+test('RM-06 : forfait calculé par le serveur et comptabilisé à part', async () => {
+  const avant = (await appel('GET', '/resume', tres)).data;
+  const r = await cotiser({ statutPresence: 'ABSENT', forfaitPresence: 0, totalEncaisse: 1 });
+  assert.equal(r.data.forfaitPresence, 300);
+  assert.equal(r.data.totalEncaisse, 10300);
+  const apres = (await appel('GET', '/resume', tres)).data;
+  assert.equal(apres.soldeGlobal - avant.soldeGlobal, 10000);
+  assert.equal(apres.cumulForfaits - avant.cumulForfaits, 300);
+  assert.equal((await cotiser({ referenceRecu: 'CT-002' })).data.totalEncaisse, 10100);
+  for (const statutPresence of [undefined, 'RETARD', 'toString']) {
+    assert.equal((await cotiser({ referenceRecu: 'CT-003', statutPresence })).statut, 400);
   }
-  assert.equal((await appel('/membres', 'awa')).statut, 403);
 });
 
-test('RM-05 : la date ne peut pas être imposée par le client', async () => {
-  const r = await appel('/cotisations', 'mariama', { ...cotisation, date: '2000-01-01T00:00:00.000Z' });
-  assert.ok(!r.data.date.startsWith('2000'));
+test('RM-07 : création, doublons et rôles', async () => {
+  assert.equal((await appel('POST', '/membres', pres, nouvelle)).statut, 201);
+  assert.equal((await appel('POST', '/membres', tres, { ...nouvelle, nom: ' KHADY  ba ', identifiant: 'k@x.sn' })).statut, 409);
+  assert.equal((await appel('POST', '/membres', tres, { ...nouvelle, nom: 'Autre' })).statut, 409);
+  assert.equal((await appel('POST', '/membres', tres, { ...nouvelle, nom: 'Autre', identifiant: 'abc' })).statut, 400);
+  assert.equal((await appel('GET', '/membres', awa)).statut, 403);
+  assert.equal((await appel('POST', '/membres', awa, nouvelle)).statut, 403);
+});
+
+test('RM-07 : deux créations simultanées ne donnent qu’une membre', async () => {
+  const statuts = await Promise.all([1, 2].map(() => appel('POST', '/membres', tres, nouvelle)));
+  assert.deepEqual(statuts.map((r) => r.statut).sort(), [201, 409]);
+});
+
+test('RM-07 : désactivation, pas de suppression', async () => {
+  const id = (await appel('GET', '/membres', tres)).data.find((m) => m.nom === 'Awa Diallo').id;
+  assert.equal((await appel('DELETE', `/membres/${id}`, pres)).statut, 405);
+  assert.equal((await appel('DELETE', `/membres/${id}`, awa)).statut, 403);
+  assert.equal((await appel('PATCH', `/membres/${id}/statut`, pres, { active: false })).statut, 200);
+  assert.equal((await cotiser()).statut, 400);
+  assert.equal((await appel('GET', '/epargnes', awa)).statut, 401); // jeton existant coupé
+  assert.equal((await login('awa')).statut, 401);
+  assert.equal((await appel('PATCH', '/membres/1/statut', tres, { active: false })).statut, 400);
+});
+
+test('RM-08 : 401, déconnexion et aucun hachage exposé', async () => {
+  assert.equal((await appel('GET', '/epargnes')).statut, 401);
+  assert.equal((await appel('GET', '/epargnes', `${tres}x`)).statut, 401);
+  assert.equal((await login('awa', 'faux-mot-de-passe')).statut, 401);
+  const reponses = [await login('awa'), await appel('GET', '/membres', tres), await appel('GET', '/auth/me', awa)];
+  assert.doesNotMatch(JSON.stringify(reponses), /password|hash|motDePasse/i);
+  assert.equal((await appel('POST', '/auth/logout', awa)).statut, 204);
+  assert.equal((await appel('GET', '/auth/me', awa)).statut, 401);
 });

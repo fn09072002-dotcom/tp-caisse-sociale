@@ -10,17 +10,17 @@ export function useDonnees(profil) {
     const bureau = profil.role !== 'MEMBRE';
     try {
       const [resume, cotisations, audit, membres] = await Promise.all([
-        appelApi('/resume', profil.id),
-        appelApi('/cotisations', profil.id),
-        bureau ? appelApi('/audit', profil.id) : [],
-        bureau ? appelApi('/membres', profil.id) : [],
+        appelApi('/resume'),
+        appelApi('/cotisations'),
+        bureau ? appelApi('/audit') : [],
+        bureau ? appelApi('/membres') : [],
       ]);
       setDonnees({ resume, cotisations, audit, membres });
       setErreur('');
     } catch (e) {
       setErreur(e.message);
     }
-  }, [profil.id, profil.role]);
+  }, [profil.role]);
 
   useEffect(() => { charger(); }, [charger]);
 

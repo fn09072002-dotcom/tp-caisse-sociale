@@ -1,4 +1,4 @@
-import { CalendarCheck, PiggyBank, Users, Landmark, Plus } from 'lucide-react';
+import { CalendarCheck, PiggyBank, Users, Landmark, Plus, Coins } from 'lucide-react';
 import Carte from '../components/ui/Carte.jsx';
 import Kpi from '../components/ui/Kpi.jsx';
 import EtatVide from '../components/ui/EtatVide.jsx';
@@ -49,6 +49,8 @@ export default function Dashboard({ profil, resume, cotisations, audit, membres,
         {estMembre && <Kpi icone={Landmark} titre="Solde global de la caisse" valeur={fcfa(resume.soldeGlobal)} />}
         <Kpi icone={CalendarCheck} titre={estMembre ? 'Versé ce mois-ci' : 'Collecté ce mois-ci'} valeur={fcfa(somme(duMois))} />
         <Kpi icone={PiggyBank} titre={estMembre ? 'Mes cotisations' : 'Cotisations'} valeur={resume.nombreCotisations} />
+        <Kpi icone={Coins} titre={estMembre ? 'Mes forfaits de présence' : 'Cumul des forfaits de présence'}
+          valeur={fcfa(estMembre ? resume.forfaitsPersonnels : resume.cumulForfaits)} />
         <Kpi icone={Users} titre="Membres actives" valeur={resume.membresActives} />
       </div>
 

@@ -1,38 +1,39 @@
-# TP 1 — Caisse Sociale « Femmes Espoir » (Sprint 1 / MVP)
+# TP 2 — Caisse Sociale « Femmes Espoir » (Sprint 2)
 
-React (Vite) + Node.js (Express) + store mémoire. Énoncé : `docs/enonce-partie-1.pdf`.
+React (Vite) + Node.js (Express) + store mémoire. Énoncés : `docs/`.
 
-## Organisation du frontend
-
-`layout/` (menu et structure), `pages/` (un écran par fichier), `components/` (éléments réutilisables),
-`roles.js` (menus par rôle), `useDonnees.js` (chargement). Les autorisations sont appliquées par le backend.
-
-## Lancer (Node.js 20.19+ ou 22.12+), dans deux terminaux
+## Lancer (Node.js 20.19+ ou 22.12+)
 
 ```bash
-cd backend && npm install && npm start      # http://localhost:3001
-cd frontend && npm install && npm run dev   # http://localhost:5173
+cd backend && npm install && npm run init-env   # une seule fois : crée les fichiers .env
+npm start                                       # http://localhost:3001
+cd ../frontend && npm install && npm run dev    # http://localhost:5173 (autre terminal)
 ```
 
 Tests : `cd backend && npm test`
 
-Les données sont en mémoire : elles repartent des 3 exemples à chaque redémarrage du backend.
+`init-env` génère `JWT_SECRET` et le mot de passe de démo. Les fichiers `.env` ne sont jamais commités.
+Comptes de démo : `mariama@`, `aminata@`, `awa@`, `fatou@` + `femmes-espoir.sn`.
+`VITE_DEMO_PASSWORD` est visible dans le navigateur : à retirer hors démo de cours.
 
-## API (en-tête `X-Utilisateur` : mariama, aminata, awa, fatou)
+## Règles ajoutées
+
+- RM-06 : forfait 100 (présente) ou 300 FCFA (absente), calculé par le serveur, séparé de l'épargne.
+- RM-07 : création, activation et désactivation des membres ; `DELETE` → 405.
+- RM-08 : `scrypt` + sel, JWT HS256 (2 h), 401 distinct de 403.
+
+## API (en-tête `Authorization: Bearer <jeton>`)
 
 | Route | Accès |
 |-------|-------|
-| GET `/api/resume` | tous |
-| GET `/api/cotisations` | tous (une MEMBRE ne voit que les siennes) |
+| POST `/api/auth/login` | public |
+| POST `/api/auth/logout`, GET `/api/auth/me` | connectée |
+| GET `/api/resume`, GET `/api/cotisations` (ou `/api/epargnes`) | connectée (une MEMBRE ne voit que les siennes) |
 | POST `/api/cotisations` | TRESORIERE |
-| GET `/api/membres` (soldes individuels) | TRESORIERE, PRESIDENTE |
 | GET `/api/audit` | TRESORIERE, PRESIDENTE |
+| GET, POST `/api/membres`, PATCH `/api/membres/:id/statut` | TRESORIERE, PRESIDENTE |
+| DELETE `/api/membres/:id` | toujours refusé (405) |
 
-L'authentification est **simulée** : n'importe qui peut envoyer n'importe quel en-tête.
-À remplacer par une vraie authentification avant toute mise en production.
+## Limites connues
 
-## Démonstration (2 minutes)
-
-1. Mariama Sow : menu Cotisations, enregistrer pour Awa Diallo (avec confirmation), puis renvoyer la même référence (409).
-2. Awa Diallo : montrer son solde personnel.
-3. Aminata Fall : montrer le solde global et le journal d'audit.
+Données et jetons révoqués en mémoire (perdus au redémarrage), pas de limite sur les tentatives de connexion.

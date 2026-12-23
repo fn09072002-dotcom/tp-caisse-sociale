@@ -10,8 +10,6 @@
 .sidebar nav button[aria-current] { background: #ffffff1c; color: #fff; box-shadow: inset 3px 0 var(--or); }
 .profil { margin-top: auto; display: grid; grid-template-columns: auto 1fr; gap: .7rem; align-items: center;
   padding-top: 1rem; border-top: 1px solid #ffffff22; font-size: .85rem; }
-.profil label { grid-column: 1 / -1; display: grid; gap: .3rem; color: var(--sauge); font-size: .75rem; }
-.profil select { color: var(--texte); }
 main { padding: 2rem; width: 100%; max-width: 1150px; margin: 0 auto; }
 .entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
 .entete p { color: var(--gris); margin-top: .2rem; }

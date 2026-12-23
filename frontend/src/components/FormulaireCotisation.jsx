@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import Confirmation from './ui/Confirmation.jsx';
 import Recu from './Recu.jsx';
+import ChoixPresence, { FORFAITS, PRESENCE } from './ChoixPresence.jsx';
 import { appelApi } from '../api.js';
 import { fcfa } from '../format.js';
 
-const VIDE = { membre: '', montant: '', referenceRecu: '', libelle: 'Épargne régulière' };
+const VIDE = { membre: '', montant: '', referenceRecu: '', libelle: 'Épargne régulière', statutPresence: '' };
 
-export default function FormulaireCotisation({ profil, membres, recharger, notifier }) {
+export default function FormulaireCotisation({ membres, recharger, notifier }) {
   const [saisie, setSaisie] = useState(VIDE);
   const [aConfirmer, setAConfirmer] = useState(false);
   const [envoi, setEnvoi] = useState(false);
@@ -18,10 +19,13 @@ export default function FormulaireCotisation({ profil, membres, recharger, notif
     onChange: (e) => { setDernier(null); setSaisie({ ...saisie, [nom]: e.target.value }); },
   });
 
+  const forfait = FORFAITS[saisie.statutPresence];
+  const total = forfait && saisie.montant !== '' ? Number(saisie.montant) + forfait : null;
+
   async function confirmer() {
     setEnvoi(true); // bloque le double clic ; le serveur reste le vrai garde-fou (409)
     try {
-      const c = await appelApi('/cotisations', profil.id, { ...saisie, montant: Number(saisie.montant) });
+      const c = await appelApi('/cotisations', { ...saisie, montant: Number(saisie.montant) });
       notifier({ type: 'succes', texte: `${fcfa(c.montant)} enregistrés pour ${c.membre} (${c.referenceRecu}).` });
       setSaisie(VIDE);
       setDernier(c);
@@ -41,7 +45,7 @@ export default function FormulaireCotisation({ profil, membres, recharger, notif
         <label>Membre
           <select {...champ('membre')}>
             <option value="">Choisir une membre</option>
-            {membres.map((m) => <option key={m.nom}>{m.nom}</option>)}
+            {membres.filter((m) => m.active).map((m) => <option key={m.nom}>{m.nom}</option>)}
           </select>
         </label>
         <label>Montant (FCFA)
@@ -64,6 +68,9 @@ export default function FormulaireCotisation({ profil, membres, recharger, notif
             <option>Épargne volontaire</option>
           </select>
         </label>
+        <ChoixPresence valeur={saisie.statutPresence}
+          onChange={(statutPresence) => { setDernier(null); setSaisie({ ...saisie, statutPresence }); }} />
+        <p className="total" aria-live="polite">Total encaissé <strong>{total === null ? '—' : fcfa(total)}</strong></p>
         <button className="btn"><Check size={17} /> Enregistrer</button>
       </form>
 
@@ -77,6 +84,9 @@ export default function FormulaireCotisation({ profil, membres, recharger, notif
             ['Montant', saisie.montant === '' ? '—' : fcfa(Number(saisie.montant))],
             ['Référence', saisie.referenceRecu || '—'],
             ['Type', saisie.libelle],
+            ['Présence', PRESENCE[saisie.statutPresence] ?? '—'],
+            ['Forfait', forfait ? fcfa(forfait) : '—'],
+            ['Total encaissé', total === null ? '—' : fcfa(total)],
           ]}
           envoi={envoi}
           onConfirmer={confirmer}

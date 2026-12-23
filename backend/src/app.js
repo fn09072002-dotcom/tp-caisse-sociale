@@ -1,24 +1,31 @@
 import express from 'express';
 import cors from 'cors';
-import { creerStore, utilisatrices } from './store/memoryStore.js';
+import { creerStore } from './store/memoryStore.js';
 import { creerCaisseService } from './services/caisseService.js';
-import { creerRoutes } from './routes/caisseRoutes.js';
+import { creerMembreService } from './services/membreService.js';
+import { creerAuthService } from './services/authService.js';
+import { creerJetons } from './securite/jetons.js';
+import { exigerConnexion } from './middlewares/auth.js';
+import { routesAuth } from './routes/authRoutes.js';
+import { routesCaisse } from './routes/caisseRoutes.js';
+import { routesMembres } from './routes/membreRoutes.js';
+import { chargerDonneesDemo } from './donneesDemo.js';
 
-const exemples = [
-  { membre: 'Awa Diallo', montant: 15000, referenceRecu: 'REC-2026-001', date: '2026-10-05T10:00:00.000Z' },
-  { membre: 'Fatou Ndiaye', montant: 20000, referenceRecu: 'REC-2026-002', date: '2026-11-07T11:30:00.000Z' },
-  { membre: 'Aminata Fall', montant: 10000, referenceRecu: 'REC-2026-003', date: '2026-12-04T09:15:00.000Z' },
-];
+export async function creerApp({ secret = process.env.JWT_SECRET, motDePasseDemo = process.env.DEMO_PASSWORD } = {}) {
+  const jetons = creerJetons(secret);
+  const store = creerStore();
+  const caisseService = creerCaisseService(store);
+  const membreService = creerMembreService(store);
+  const authService = await creerAuthService(store, jetons);
+  await chargerDonneesDemo(store, membreService, caisseService, motDePasseDemo);
 
-export function creerApp() {
-  const service = creerCaisseService(creerStore());
-  const tresoriere = utilisatrices.find((u) => u.role === 'TRESORIERE');
-  exemples.forEach(({ date, ...c }) => service.enregistrer(c, tresoriere, date));
-
+  const connexion = exigerConnexion(store, jetons);
   const app = express();
   app.use(cors({ origin: 'http://localhost:5173' }));
   app.use(express.json());
-  app.use('/api', creerRoutes(service));
+  app.use('/api/auth', routesAuth({ authService, jetons, connexion }));
+  app.use('/api/membres', connexion, routesMembres(membreService));
+  app.use('/api', connexion, routesCaisse(caisseService));
 
   app.use((err, req, res, next) => {
     const statut = err.statut ?? err.status ?? 500;

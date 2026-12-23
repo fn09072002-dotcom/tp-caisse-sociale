@@ -17,7 +17,7 @@ const VUES = {
   historique: Historique, audit: Audit, parametres: Parametres,
 };
 
-export default function Espace({ profil, onChangerProfil }) {
+export default function Espace({ profil, onDeconnexion }) {
   const [page, setPage] = useState('dashboard');
   const [toast, setToast] = useState(null);
   const { donnees, erreur, charger } = useDonnees(profil);
@@ -27,7 +27,7 @@ export default function Espace({ profil, onChangerProfil }) {
 
   return (
     <div className="app">
-      <Sidebar pages={pages} page={page} onNaviguer={(p) => { setPage(p); setToast(null); }} profil={profil} onChangerProfil={onChangerProfil} />
+      <Sidebar pages={pages} page={page} onNaviguer={(p) => { setPage(p); setToast(null); }} profil={profil} onDeconnexion={onDeconnexion} />
       <main>
         <header className="entete">
           <div>

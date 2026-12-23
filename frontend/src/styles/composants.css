@@ -60,3 +60,30 @@ dialog dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 .squelette { height: 110px; border-radius: 16px; background: linear-gradient(90deg, #ece9e1 25%, #f5f3ec 50%, #ece9e1 75%); background-size: 200% 100%; animation: reflet 1.2s linear infinite; }
 .squelette.grand { height: 280px; }
 @keyframes reflet { to { background-position: -200% 0; } }
+.badge.rouge { background: #fcecec; color: var(--rouge); }
+.membres .inactive { opacity: .7; background: #f3f1ea; }
+.presence { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .6rem; border: 0; padding: 0; margin: 0; }
+.presence legend { font-size: .85rem; font-weight: 600; margin-bottom: .35rem; }
+.presence label { display: flex; align-items: center; gap: .5rem; padding: .6rem 1rem; border: 1px solid var(--bord); border-radius: 10px; cursor: pointer; }
+.presence label:has(:checked) { border-color: var(--vert); background: var(--sauge-clair); }
+.presence input { width: auto; accent-color: var(--vert); }
+.presence small { color: var(--gris); }
+.total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: .8rem 1rem; border-radius: 10px; background: var(--or-clair); }
+.total strong { font-size: 1.3rem; }
+.chargement { padding: 3rem; text-align: center; }
+.login { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 100vh; max-width: none; margin: 0; padding: 0; }
+.login-visuel { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 2.5rem; color: #fff;
+  background: repeating-radial-gradient(circle at 100% 100%, transparent 0 38px, #e8cd8522 38px 40px), linear-gradient(135deg, #0a2f24, #1a5c47); }
+.login-visuel h1 { font-size: clamp(2rem, 4.5vw, 3.6rem); line-height: 1.1; margin-bottom: 1rem; }
+.login-visuel p { color: #cfdfd4; }
+.login-visuel small { display: block; color: var(--sauge); }
+.login-form { align-self: center; justify-self: center; width: min(100%, 420px); padding: 2rem; display: grid; gap: 1.25rem; }
+.login-form h2 { font-size: 1.5rem; }
+.login-form form { grid-template-columns: minmax(0, 1fr); }
+.login-form .btn { justify-self: stretch; }
+.login-form .alerte { margin: 0; }
+.demo { border-top: 1px solid var(--bord); padding-top: 1rem; font-size: .85rem; color: var(--gris); }
+.demo div { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.demo button { padding: .45rem .9rem; border-radius: 99px; border: 1px dashed var(--or); background: var(--or-clair); }
+.deconnexion { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: .5rem; padding: .55rem; border: 1px solid #ffffff33; border-radius: 10px; background: none; color: #fff; }
+@media (max-width: 760px) { .login { grid-template-columns: minmax(0, 1fr); } .login-visuel { padding: 1.5rem; } }
