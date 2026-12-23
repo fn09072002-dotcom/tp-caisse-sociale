@@ -36,7 +36,21 @@ export function creerCaisseService(store) {
 
     audit: () => store.listerAudit(),
 
-    enregistrer(corps, auteur) {
+    membres() {
+      const toutes = store.listerCotisations();
+      return utilisatrices.map(({ nom, role }) => {
+        const siennes = toutes.filter((c) => c.membre === nom);
+        return {
+          nom,
+          role,
+          solde: somme(siennes),
+          nombreCotisations: siennes.length,
+          derniereCotisation: siennes.at(-1)?.date ?? null,
+        };
+      });
+    },
+
+    enregistrer(corps, auteur, date) {
       const { membre, montant, referenceRecu, libelle } = corps ?? {};
 
       // RM-01
@@ -62,7 +76,7 @@ export function creerCaisseService(store) {
         montant,
         referenceRecu: reference,
         libelle: (typeof libelle === 'string' && libelle.trim()) || 'Épargne régulière',
-      }, auteur);
+      }, auteur, date);
     },
   };
 }

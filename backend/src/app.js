@@ -5,15 +5,15 @@ import { creerCaisseService } from './services/caisseService.js';
 import { creerRoutes } from './routes/caisseRoutes.js';
 
 const exemples = [
-  { membre: 'Awa Diallo', montant: 15000, referenceRecu: 'REC-2026-001' },
-  { membre: 'Fatou Ndiaye', montant: 20000, referenceRecu: 'REC-2026-002' },
-  { membre: 'Aminata Fall', montant: 10000, referenceRecu: 'REC-2026-003' },
+  { membre: 'Awa Diallo', montant: 15000, referenceRecu: 'REC-2026-001', date: '2026-10-05T10:00:00.000Z' },
+  { membre: 'Fatou Ndiaye', montant: 20000, referenceRecu: 'REC-2026-002', date: '2026-11-07T11:30:00.000Z' },
+  { membre: 'Aminata Fall', montant: 10000, referenceRecu: 'REC-2026-003', date: '2026-12-04T09:15:00.000Z' },
 ];
 
 export function creerApp() {
   const service = creerCaisseService(creerStore());
   const tresoriere = utilisatrices.find((u) => u.role === 'TRESORIERE');
-  exemples.forEach((c) => service.enregistrer(c, tresoriere));
+  exemples.forEach(({ date, ...c }) => service.enregistrer(c, tresoriere, date));
 
   const app = express();
   app.use(cors({ origin: 'http://localhost:5173' }));

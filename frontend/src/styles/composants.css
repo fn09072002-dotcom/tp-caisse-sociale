@@ -1,0 +1,67 @@
+.carte { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 1.25rem; box-shadow: 0 4px 16px #0f3d3009; min-width: 0; }
+.carte-tete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.kpi { display: grid; gap: .5rem; align-content: start; }
+.kpi-tete { display: flex; justify-content: space-between; align-items: center; gap: .5rem; color: var(--gris); font-size: .85rem; }
+.kpi i { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--sauge-clair); color: var(--vert-2); }
+.kpi strong { font-size: 1.45rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi small { color: var(--gris); }
+.kpi.principal { background: linear-gradient(135deg, var(--vert), var(--vert-2)); border: 0; color: #fff; }
+.kpi.principal .kpi-tete, .kpi.principal small { color: #cfdfd4; }
+.kpi.principal i { background: #ffffff1c; color: #e8cd85; }
+.badge { display: inline-block; padding: .2rem .65rem; border-radius: 99px; background: var(--sauge-clair); color: var(--vert-2); font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.badge.or { background: var(--or-clair); color: #7a5c14; }
+.avatar { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--sauge); color: var(--vert); font-size: .75rem; font-weight: 700; }
+.personne { display: inline-flex; align-items: center; gap: .6rem; }
+.btn { display: inline-flex; justify-content: center; align-items: center; gap: .45rem; padding: .65rem 1.3rem; border: 1px solid var(--vert); border-radius: 10px; background: var(--vert); color: #fff; font-weight: 600; }
+.btn.secondaire { background: #fff; color: var(--vert); border-color: var(--bord); }
+.lien { border: 0; background: none; color: var(--vert-2); font-weight: 600; }
+form { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+form label { display: grid; gap: .35rem; font-size: .85rem; font-weight: 600; }
+form .btn { grid-column: 1 / -1; justify-self: end; }
+.table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th, td { text-align: left; padding: .7rem .55rem; border-bottom: 1px solid #efede6; white-space: nowrap; }
+th { color: var(--gris); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.montant { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.graphique { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; height: 210px; }
+.graphique li { display: grid; grid-template-rows: 1.2rem 1fr 1.2rem; gap: .3rem; text-align: center; }
+.graphique div { display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--bord); }
+.graphique span { width: min(100%, 38px); border-radius: 8px 8px 0 0; background: linear-gradient(var(--vert-2), var(--sauge)); transition: height .4s; }
+.graphique small, .graphique em { color: var(--gris); font-size: .72rem; font-style: normal; }
+.repartition { display: grid; gap: 1.25rem; font-size: .88rem; }
+.repartition div { display: flex; justify-content: space-between; }
+.repartition small { color: var(--gris); }
+progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--sauge-clair); }
+progress::-webkit-progress-bar { background: var(--sauge-clair); }
+progress::-webkit-progress-value { background: var(--or); }
+progress::-moz-progress-bar { background: var(--or); }
+.activites li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; padding: .7rem 0; border-bottom: 1px solid #efede6; font-size: .9rem; }
+.activites time { color: var(--gris); font-size: .8rem; }
+.recherche { position: relative; flex: 1 1 240px; }
+.recherche svg { position: absolute; left: .75rem; top: 50%; translate: 0 -50%; color: var(--gris); }
+.recherche input { padding-left: 2.4rem; }
+.filtres { display: flex; flex-wrap: wrap; gap: .75rem; }
+.filtres select { width: auto; flex: 0 1 220px; }
+.membres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.membres .carte { display: grid; gap: .9rem; justify-items: start; }
+.membres dl { width: 100%; display: grid; gap: .5rem; font-size: .88rem; }
+dl div { display: flex; justify-content: space-between; gap: 1rem; }
+dt { color: var(--gris); }
+.solde { font-weight: 700; color: var(--vert-2); }
+.droits { list-style: disc; padding-left: 1.2rem; line-height: 1.9; }
+.vide { display: grid; justify-items: center; gap: .4rem; padding: 2rem 1rem; color: var(--gris); text-align: center; }
+.alerte { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1.25rem; padding: .8rem 1rem; border-radius: 12px; background: #fcecec; color: var(--rouge); }
+.alerte .btn { margin-left: auto; }
+.toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 10; display: flex; align-items: center; gap: .7rem; max-width: min(420px, calc(100% - 2rem)); padding: .9rem 1rem; border-radius: 12px; background: #fff; border-left: 4px solid var(--vert-2); box-shadow: 0 10px 30px #0003; animation: entree .25s ease-out; }
+.toast.erreur { border-color: var(--rouge); color: var(--rouge); }
+.toast button { border: 0; background: none; display: grid; }
+dialog { width: min(420px, calc(100% - 2rem)); border: 0; border-radius: 16px; padding: 1.5rem; color: var(--texte); box-shadow: 0 20px 60px #0004; }
+dialog[open] { animation: entree .25s ease-out; }
+dialog::backdrop { background: #0f3d3080; }
+dialog p { color: var(--gris); font-size: .85rem; margin: .4rem 0 1rem; }
+dialog dl { display: grid; gap: .6rem; padding: 1rem; border-radius: 12px; background: var(--fond); }
+dialog dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.25rem; }
+.squelette { height: 110px; border-radius: 16px; background: linear-gradient(90deg, #ece9e1 25%, #f5f3ec 50%, #ece9e1 75%); background-size: 200% 100%; animation: reflet 1.2s linear infinite; }
+.squelette.grand { height: 280px; }
+@keyframes reflet { to { background-position: -200% 0; } }

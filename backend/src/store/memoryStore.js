@@ -19,8 +19,8 @@ export function creerStore() {
 
     // La cotisation et sa trace d'audit sont toujours écrites ensemble.
     // Les objets sont gelés : ni modifiables ni supprimables via le store.
-    ajouter(donnees, auteur) {
-      const date = new Date().toISOString();
+    // `date` ne sert qu'aux données d'exemple : l'API ne permet pas de la choisir.
+    ajouter(donnees, auteur, date = new Date().toISOString()) {
       const cotisation = Object.freeze({
         id: cotisations.length + 1,
         ...donnees,

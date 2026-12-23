@@ -66,3 +66,17 @@ test('RM-05 : chaque opération validée est tracée, les rejets non', async () 
   assert.equal(journal.at(-1).auteur, 'Mariama Sow');
   assert.equal(journal.at(-1).referenceRecu, 'REC-2026-100');
 });
+
+test('RM-04 : les soldes individuels sont réservés à la trésorière et à la présidente', async () => {
+  for (const u of ['mariama', 'aminata']) {
+    const r = await appel('/membres', u);
+    assert.equal(r.statut, 200);
+    assert.equal(r.data.find((m) => m.nom === 'Awa Diallo').solde, 15000);
+  }
+  assert.equal((await appel('/membres', 'awa')).statut, 403);
+});
+
+test('RM-05 : la date ne peut pas être imposée par le client', async () => {
+  const r = await appel('/cotisations', 'mariama', { ...cotisation, date: '2000-01-01T00:00:00.000Z' });
+  assert.ok(!r.data.date.startsWith('2000'));
+});

@@ -16,5 +16,3 @@ export async function appelApi(chemin, utilisateur, corps) {
   return data;
 }
 
-export const fcfa = (n) => `${n.toLocaleString('fr-FR')} FCFA`;
-export const dateHeure = (iso) => new Date(iso).toLocaleString('fr-FR');

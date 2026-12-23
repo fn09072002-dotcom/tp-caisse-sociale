@@ -1,13 +1,12 @@
 import { Router } from 'express';
 import { identifier, autoriser } from '../middlewares/auth.js';
-import { utilisatrices } from '../store/memoryStore.js';
 
 export function creerRoutes(service) {
   const routes = Router();
   routes.use(identifier);
 
-  routes.get('/membres', autoriser('TRESORIERE'), (req, res) => {
-    res.json(utilisatrices.map((u) => u.nom));
+  routes.get('/membres', autoriser('TRESORIERE', 'PRESIDENTE'), (req, res) => {
+    res.json(service.membres());
   });
 
   routes.get('/resume', (req, res) => res.json(service.resume(req.utilisatrice)));

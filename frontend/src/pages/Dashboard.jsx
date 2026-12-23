@@ -1,0 +1,62 @@
+import { CalendarCheck, PiggyBank, Users, Wallet, Landmark } from 'lucide-react';
+import Carte from '../components/ui/Carte.jsx';
+import Kpi from '../components/ui/Kpi.jsx';
+import EtatVide from '../components/ui/EtatVide.jsx';
+import GraphiqueEvolution from '../components/GraphiqueEvolution.jsx';
+import Repartition from '../components/Repartition.jsx';
+import TableCotisations from '../components/TableCotisations.jsx';
+import { dateHeure, fcfa, somme } from '../format.js';
+
+const recentes = (lignes) => [...lignes].reverse().slice(0, 5);
+
+export default function Dashboard({ profil, resume, cotisations, audit, naviguer }) {
+  const estMembre = profil.role === 'MEMBRE';
+  const maintenant = new Date();
+  const duMois = cotisations.filter((c) => {
+    const d = new Date(c.date);
+    return d.getMonth() === maintenant.getMonth() && d.getFullYear() === maintenant.getFullYear();
+  });
+
+  return (
+    <>
+      <div className="kpis">
+        {estMembre && <Kpi principal icone={Wallet} titre="Mon épargne" valeur={fcfa(resume.soldePersonnel)} />}
+        <Kpi principal={!estMembre} icone={Landmark} titre="Solde global de la caisse" valeur={fcfa(resume.soldeGlobal)} detail="Total des épargnes collectées" />
+        <Kpi icone={CalendarCheck} titre={estMembre ? 'Versé ce mois-ci' : 'Collecté ce mois-ci'} valeur={fcfa(somme(duMois))} />
+        <Kpi icone={PiggyBank} titre={estMembre ? 'Mes cotisations' : 'Cotisations'} valeur={resume.nombreCotisations} />
+        <Kpi icone={Users} titre="Membres actives" valeur={resume.membresActives} />
+      </div>
+
+      <div className="grille">
+        <Carte titre={estMembre ? 'Évolution de mes cotisations' : 'Évolution des cotisations'}>
+          <GraphiqueEvolution cotisations={cotisations} />
+        </Carte>
+        <Carte titre="Répartition par type">
+          <Repartition cotisations={cotisations} />
+        </Carte>
+      </div>
+
+      {!estMembre && (
+        <Carte titre="Activité récente">
+          {audit.length ? (
+            <ul className="activites">
+              {recentes(audit).map((a) => (
+                <li key={a.id}>
+                  <span><b>{a.auteur}</b> a enregistré {fcfa(a.montant)} pour {a.membre}</span>
+                  <time>{dateHeure(a.date)}</time>
+                </li>
+              ))}
+            </ul>
+          ) : <EtatVide titre="Aucune activité" />}
+        </Carte>
+      )}
+
+      <Carte
+        titre={estMembre ? 'Mes dernières transactions' : 'Dernières transactions'}
+        action={<button className="lien" onClick={() => naviguer('historique')}>Tout voir</button>}
+      >
+        <TableCotisations lignes={recentes(cotisations)} />
+      </Carte>
+    </>
+  );
+}
