@@ -23,11 +23,6 @@ table { width: 100%; border-collapse: collapse; font-size: .88rem; }
 th, td { text-align: left; padding: .7rem .55rem; border-bottom: 1px solid #efede6; white-space: nowrap; }
 th { color: var(--gris); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
 .montant { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-.graphique { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; height: 210px; }
-.graphique li { display: grid; grid-template-rows: 1.2rem 1fr 1.2rem; gap: .3rem; text-align: center; }
-.graphique div { display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--bord); }
-.graphique span { width: min(100%, 38px); border-radius: 8px 8px 0 0; background: linear-gradient(var(--vert-2), var(--sauge)); transition: height .4s; }
-.graphique small, .graphique em { color: var(--gris); font-size: .72rem; font-style: normal; }
 .repartition { display: grid; gap: 1.25rem; font-size: .88rem; }
 .repartition div { display: flex; justify-content: space-between; }
 .repartition small { color: var(--gris); }

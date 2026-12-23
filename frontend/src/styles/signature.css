@@ -1,0 +1,80 @@
+/* Identité « Femmes Espoir » : motif tissé, chiffres en serif, ronde de l'épargne. */
+h1, .hero strong, .kpi strong, .centre strong, .courbe p strong, .recu-montant { font-family: 'Fraunces Variable', Georgia, serif; }
+h1 { font-size: 2rem; }
+body { background: radial-gradient(900px 500px at 100% 0, #e8efe9, transparent), var(--fond); background-attachment: fixed; }
+.sidebar { background: linear-gradient(175deg, #134a3a, #0a2a21); }
+
+.hero { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.25rem;
+  padding: 2rem; border-radius: 24px; color: #fff; background: linear-gradient(120deg, #0a2f24, #1a5c47); box-shadow: 0 20px 40px #0f3d3033; }
+.hero::after { content: ''; position: absolute; inset: 0 0 0 40%; opacity: .22; pointer-events: none;
+  background:
+    repeating-radial-gradient(circle at 0 0, transparent 0 14px, #e8cd85 14px 16px) 0 0 / 64px 64px,
+    repeating-radial-gradient(circle at 100% 100%, transparent 0 14px, #e8cd85 14px 16px) 32px 32px / 64px 64px;
+  mask-image: linear-gradient(90deg, transparent, #000); }
+.hero > * { position: relative; z-index: 1; }
+.hero p { color: #cfdfd4; }
+.hero strong { display: block; font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hero small { color: #e8cd85; font-size: .9rem; }
+.btn.or { background: var(--or); border-color: var(--or); color: #1d1703; }
+
+.carte, .kpi { transition: transform .25s, box-shadow .25s; }
+.kpi:hover { transform: translateY(-3px); box-shadow: 0 12px 26px #0f3d3018; }
+
+.ronde { display: grid; gap: 1rem; justify-items: center; }
+.anneau { position: relative; width: min(100%, 220px); }
+.anneau svg { width: 100%; display: block; overflow: visible; }
+.anneau circle { transition: stroke-width .2s, opacity .2s; }
+.centre { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.centre small { color: var(--gris); font-size: .72rem; }
+.centre strong { font-size: 1.6rem; }
+.ronde ul { width: 100%; }
+.ronde li button { width: 100%; display: flex; align-items: center; gap: .6rem; padding: .4rem .5rem; border: 0; border-radius: 8px; background: none; font-size: .85rem; }
+.ronde li button:hover { background: var(--sauge-clair); }
+.ronde li i { width: 10px; height: 10px; border-radius: 3px; }
+.ronde li b { margin-left: auto; }
+
+.courbe svg { width: 100%; display: block; overflow: visible; }
+.courbe p strong { font-size: 1.7rem; }
+.courbe p span { color: var(--gris); font-size: .85rem; }
+.trace { stroke-dasharray: 1; animation: dessiner 1.2s ease-out; }
+.mois { display: grid; grid-template-columns: repeat(6, 1fr); }
+.mois button { border: 0; background: none; border-radius: 8px; padding: .3rem 0; color: var(--gris); font-size: .78rem; }
+.mois button[aria-pressed='true'] { background: var(--sauge-clair); color: var(--vert); font-weight: 700; }
+@keyframes dessiner { from { stroke-dashoffset: 1; } }
+
+.saisie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 1.75rem; align-items: start; }
+.puces { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: .5rem; }
+.puces button { padding: .35rem .9rem; border-radius: 99px; border: 1px solid var(--bord); background: #fff; font-size: .82rem; }
+.puces button[aria-pressed='true'] { background: var(--vert); border-color: var(--vert); color: #fff; }
+.recu { position: relative; padding: 1.25rem 1.25rem 4rem; background: #fffdf6; border: 1px solid var(--bord); border-radius: 14px 14px 0 0;
+  border-top: 6px solid var(--or); filter: drop-shadow(0 10px 14px #0f3d3018); }
+.recu::after { content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px;
+  background: linear-gradient(-45deg, transparent 7px, #fffdf6 0) 0 0 / 14px 10px, linear-gradient(45deg, transparent 7px, #fffdf6 0) 0 0 / 14px 10px; }
+.recu header { display: flex; justify-content: space-between; gap: .5rem; font-size: .78rem; color: var(--gris); }
+.recu-montant { font-size: 2rem; margin: 1rem 0; padding-bottom: 1rem; border-bottom: 2px dashed var(--bord); overflow-wrap: anywhere; }
+.recu dl { display: grid; gap: .55rem; font-size: .85rem; }
+.recu dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.tampon { position: absolute; right: 1rem; bottom: .7rem; padding: .2rem .8rem; border: 3px double #1a7a52; border-radius: 8px; color: #1a7a52;
+  font-weight: 800; text-transform: uppercase; letter-spacing: .12em; rotate: -12deg; animation: tamponner .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes tamponner { from { scale: 2.6; opacity: 0; } }
+
+.frise { list-style: none; margin: 0; padding: 0; }
+.frise li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: .8rem 0; }
+.frise li:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 50%; height: 100%; width: 2px; background: var(--sauge-clair); }
+.frise i { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--vert); color: #e8cd85; }
+.frise p { font-size: .92rem; }
+.frise small { color: var(--gris); }
+.frise strong { color: #1a7a52; white-space: nowrap; }
+
+@media (max-width: 900px) { .saisie { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .hero { padding: 1.5rem; }
+  .sidebar nav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; overflow: visible;
+    padding: .4rem; background: #0a2a21; }
+  .sidebar nav button { flex: 1; min-width: 0; flex-direction: column; gap: .2rem; padding: .4rem 0; font-size: .6rem; }
+  .sidebar nav button[aria-current] { box-shadow: inset 0 3px var(--or); }
+  .sidebar nav span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .toast { bottom: 5rem; }
+  .frise li { grid-template-columns: auto minmax(0, 1fr); }
+  .frise strong { grid-column: 2; }
+}

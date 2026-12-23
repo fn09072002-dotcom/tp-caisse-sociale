@@ -1,15 +1,17 @@
-import { CalendarCheck, PiggyBank, Users, Wallet, Landmark } from 'lucide-react';
+import { CalendarCheck, PiggyBank, Users, Landmark, Plus } from 'lucide-react';
 import Carte from '../components/ui/Carte.jsx';
 import Kpi from '../components/ui/Kpi.jsx';
 import EtatVide from '../components/ui/EtatVide.jsx';
-import GraphiqueEvolution from '../components/GraphiqueEvolution.jsx';
+import CourbeSolde from '../components/CourbeSolde.jsx';
+import Ronde from '../components/Ronde.jsx';
+import Compteur from '../components/Compteur.jsx';
 import Repartition from '../components/Repartition.jsx';
 import TableCotisations from '../components/TableCotisations.jsx';
 import { dateHeure, fcfa, somme } from '../format.js';
 
 const recentes = (lignes) => [...lignes].reverse().slice(0, 5);
 
-export default function Dashboard({ profil, resume, cotisations, audit, naviguer }) {
+export default function Dashboard({ profil, resume, cotisations, audit, membres, naviguer }) {
   const estMembre = profil.role === 'MEMBRE';
   const maintenant = new Date();
   const duMois = cotisations.filter((c) => {
@@ -17,24 +19,51 @@ export default function Dashboard({ profil, resume, cotisations, audit, naviguer
     return d.getMonth() === maintenant.getMonth() && d.getFullYear() === maintenant.getFullYear();
   });
 
+  // Une MEMBRE ne reçoit que son solde et le total : le reste du groupe reste anonyme.
+  const parts = estMembre
+    ? [
+        { nom: 'Moi', montant: resume.soldePersonnel },
+        { nom: 'Le groupement', montant: resume.soldeGlobal - resume.soldePersonnel },
+      ]
+    : membres.map((m) => ({ nom: m.nom, montant: m.solde }));
+  const part = resume.soldeGlobal ? Math.round((resume.soldePersonnel / resume.soldeGlobal) * 100) : 0;
+
   return (
     <>
+      <section className="hero">
+        <div>
+          <p>{estMembre ? 'Mon épargne' : 'Solde global de la caisse'}</p>
+          <strong><Compteur valeur={estMembre ? resume.soldePersonnel : resume.soldeGlobal} /></strong>
+          <small>
+            {estMembre
+              ? `Vous portez ${part} % de la caisse du groupement.`
+              : 'Total des épargnes collectées par le groupement.'}
+          </small>
+        </div>
+        {profil.role === 'TRESORIERE' && (
+          <button className="btn or" onClick={() => naviguer('cotisations')}><Plus size={18} /> Nouvelle cotisation</button>
+        )}
+      </section>
+
       <div className="kpis">
-        {estMembre && <Kpi principal icone={Wallet} titre="Mon épargne" valeur={fcfa(resume.soldePersonnel)} />}
-        <Kpi principal={!estMembre} icone={Landmark} titre="Solde global de la caisse" valeur={fcfa(resume.soldeGlobal)} detail="Total des épargnes collectées" />
+        {estMembre && <Kpi icone={Landmark} titre="Solde global de la caisse" valeur={fcfa(resume.soldeGlobal)} />}
         <Kpi icone={CalendarCheck} titre={estMembre ? 'Versé ce mois-ci' : 'Collecté ce mois-ci'} valeur={fcfa(somme(duMois))} />
         <Kpi icone={PiggyBank} titre={estMembre ? 'Mes cotisations' : 'Cotisations'} valeur={resume.nombreCotisations} />
         <Kpi icone={Users} titre="Membres actives" valeur={resume.membresActives} />
       </div>
 
       <div className="grille">
-        <Carte titre={estMembre ? 'Évolution de mes cotisations' : 'Évolution des cotisations'}>
-          <GraphiqueEvolution cotisations={cotisations} />
+        <Carte titre={estMembre ? 'Mon épargne cumulée' : 'Évolution de la caisse'}>
+          <CourbeSolde cotisations={cotisations} />
         </Carte>
-        <Carte titre="Répartition par type">
-          <Repartition cotisations={cotisations} />
+        <Carte titre="La ronde de l’épargne">
+          <Ronde parts={parts} />
         </Carte>
       </div>
+
+      <Carte titre="Répartition par type">
+        <Repartition cotisations={cotisations} />
+      </Carte>
 
       {!estMembre && (
         <Carte titre="Activité récente">
